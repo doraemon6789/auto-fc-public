@@ -322,7 +322,7 @@ jobs:
           # 只清自己这个 workflow 的记录 —— 多账号是多个 workflow 文件，
           # 别把别的账号的运行记录也删了。
           my_workflow="${{ github.workflow }}"
-          cutoff_epoch=$(date -d '24 hours ago' +%s)
+          cutoff_epoch=$(date -d '7 days ago' +%s)
           runs=$(gh run list \
             --repo "$GITHUB_REPOSITORY" \
             --limit=100 \
@@ -344,12 +344,12 @@ jobs:
           done <<< "$runs")
 
           if [ -z "$to_delete" ]; then
-            echo "清理完成：没有超过 24 小时的已完成记录"
+            echo "清理完成：没有超过 7 天的已完成记录"
             exit 0
           fi
 
           count=$(echo "$to_delete" | wc -l | tr -d ' ')
-          echo "待删除 $count 条超过 24 小时的已完成记录（并发 10 路）"
+          echo "待删除 $count 条超过 7 天的已完成记录（并发 10 路）"
           echo "$to_delete" | xargs -P 10 -I{} sh -c 'gh run delete "$1" --repo "$2" >/dev/null 2>&1 || true' _ {} "$GITHUB_REPOSITORY"
-          echo "清理完成：保留最近 24 小时记录及所有未完成记录"
+          echo "清理完成：保留最近 7 天记录及所有未完成记录"
 
